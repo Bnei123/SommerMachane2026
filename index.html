@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏕️ Machane Sommer 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh;font-size:14px}
+.header{background:#fff;border-bottom:1px solid #e0deda;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.header h1{font-size:17px;font-weight:700}
+.people-bar{background:#fff;border-bottom:1px solid #e0deda;padding:9px 16px;display:flex;align-items:center;gap:10px}
+.people-bar label{font-size:12px;color:#666;white-space:nowrap}
+.people-bar input[type=range]{flex:1;max-width:180px}
+.people-bar .cnt{font-size:16px;font-weight:700;min-width:28px}
+.tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #e0deda;overflow-x:auto}
+.tab{padding:11px 14px;font-size:13px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb}
+.content{padding:14px 16px;max-width:780px;margin:0 auto}
+.section-hidden{display:none!important}
+
+/* ── SPEISEPLAN ── */
+.day-block{background:#fff;border-radius:10px;border:1px solid #e0deda;margin-bottom:9px;overflow:hidden}
+.day-label{display:flex;align-items:center;gap:8px;padding:9px 13px;background:#f9f8f6;border-bottom:1px solid #e0deda}
+.day-badge{font-size:12px;font-weight:600;color:#2563eb;background:#eff6ff;padding:2px 8px;border-radius:5px}
+.day-title{font-size:13px;font-weight:600;flex:1}
+.meal-row{padding:8px 13px;border-bottom:1px solid #f0efec;display:flex;gap:8px;align-items:flex-start}
+.meal-row:last-child{border-bottom:none}
+.meal-time{font-size:11px;color:#aaa;white-space:nowrap;min-width:52px;margin-top:1px}
+.meal-name{font-size:13px;font-weight:500}
+.meal-sides{font-size:11px;color:#888;margin-top:2px}
+.edit-meal-btn{font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;cursor:pointer;color:#666;margin-left:6px}
+.meal-edit-form{padding:8px 13px;background:#f0f8ff;border-top:1px solid #dbeafe;display:none}
+.meal-edit-form input{width:100%;font-size:12px;padding:5px 8px;border-radius:6px;border:1px solid #ddd;margin-bottom:4px}
+.meal-edit-form .save-btn{font-size:12px;padding:4px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;cursor:pointer}
+.add-meal-row{padding:7px 13px;border-top:1px solid #f0efec;display:flex;gap:6px;background:#fafaf8}
+.add-meal-row input{font-size:12px;padding:4px 7px;border-radius:6px;border:1px solid #ddd;background:#fff}
+.add-meal-row .add-btn{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#2563eb;cursor:pointer}
+
+/* ── STORE TABS ── */
+.store-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.stab{padding:6px 14px;border-radius:7px;border:1px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:#666}
+.stab.active.billa{background:#eff6ff;color:#2563eb;border-color:#93c5fd}
+.stab.active.hofer{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.stab.active.hofer-dort{background:#fff7ed;color:#c2410c;border-color:#fdba74}
+.stab.active.lamed{background:#f5f3ff;color:#7c3aed;border-color:#c4b5fd}
+.stab.active.other{background:#f0fdf4;color:#15803d;border-color:#86efac}
+
+/* ── SHOP LIST ── */
+.shop-list{background:#fff;border-radius:10px;border:1px solid #e0deda;overflow:visible;margin-bottom:4px}
+.shop-row{display:flex;align-items:flex-start;gap:8px;padding:10px 13px;border-bottom:1px solid #f0efec;position:relative}
+.shop-row:last-child{border-bottom:none}
+.shop-row.done-row{opacity:0.4}
+.row-left{flex:1;min-width:0}
+.item-name{font-size:13px;font-weight:500}
+.item-sub{font-size:11px;color:#aaa;margin-top:1px}
+.snif-row{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+.snif-row label{font-size:11px;color:#888}
+.snif-input{width:52px;font-size:12px;padding:3px 5px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6}
+.snif-unit{font-size:11px;color:#aaa}
+.note-field{font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;width:140px;margin-top:4px}
+.delta-tag{font-size:11px;font-weight:600;margin-top:3px;display:inline-block;padding:2px 6px;border-radius:4px}
+.delta-need{background:#fef2f2;color:#dc2626}
+.delta-ok{background:#f0fdf4;color:#16a34a}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:80px}
+.qty-main{font-size:13px;font-weight:700;text-align:right}
+.qty-label{font-size:10px;color:#aaa}
+.done-btn{font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid #ccc;background:#fff;cursor:pointer;color:#555}
+.done-btn.done{background:#f0fdf4;color:#16a34a;border-color:#86efac}
+.del-btn{position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;line-height:1}
+.cat-select{font-size:11px;padding:2px 4px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;color:#555;cursor:pointer;margin-top:2px}
+.add-row{display:flex;gap:6px;padding:9px 13px;border-top:1px solid #e0deda;background:#f9f8f6;flex-wrap:wrap;align-items:center}
+.add-input{font-size:12px;padding:5px 8px;border-radius:7px;border:1px solid #ddd;background:#fff;flex:1;min-width:110px}
+.add-unit{font-size:12px;padding:5px 6px;border-radius:7px;border:1px solid #ddd;background:#fff;width:72px}
+.add-qty{font-size:12px;padding:5px 6px;border-radius:7px;border:1px solid #ddd;background:#fff;width:64px}
+.add-btn{font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid #93c5fd;background:#eff6ff;color:#2563eb;cursor:pointer;font-weight:500}
+
+/* ── MEAT ── */
+.meat-card{display:flex;align-items:flex-start;gap:10px;background:#fff;border-radius:10px;border:1px solid #e0deda;padding:11px 14px;margin-bottom:7px;position:relative}
+.meat-left{flex:1}
+.meat-name-row{display:flex;align-items:center;gap:6px}
+.meat-name{font-size:14px;font-weight:600}
+.meat-sub{font-size:11px;color:#aaa;margin-top:2px}
+.meat-qty-badge{font-size:15px;font-weight:700;color:#7c3aed;white-space:nowrap}
+.meat-where{font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;color:#555;margin-top:5px;width:100%}
+.meat-del{position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center}
+.note-box{background:#fffbeb;border-radius:9px;border:1px solid #fcd34d;padding:10px 13px;font-size:12px;color:#92400e;margin-bottom:11px}
+.add-meat-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.add-meat-row input{font-size:12px;padding:5px 8px;border-radius:7px;border:1px solid #ddd;background:#fff}
+.add-meat-row .add-btn{font-size:12px;padding:5px 12px;border-radius:7px;border:1px solid #c4b5fd;background:#f5f3ff;color:#7c3aed;cursor:pointer;font-weight:500}
+
+/* ── PACKLISTE ── */
+.pack-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:540px){.pack-layout{grid-template-columns:1fr}}
+.pack-col-title{font-size:13px;font-weight:600;margin-bottom:8px;color:#555}
+.pack-list{background:#fff;border-radius:10px;border:1px solid #e0deda;overflow:hidden}
+.pack-row{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid #f0efec;cursor:pointer}
+.pack-row:last-child{border-bottom:none}
+.pack-cb{width:17px;height:17px;border-radius:4px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pack-cb.on{background:#2563eb;border-color:#2563eb;color:#fff;font-size:10px}
+.pack-name{font-size:13px;flex:1}
+.pack-qty-input{font-size:11px;padding:2px 5px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;width:60px;cursor:text}
+.pack-del{width:18px;height:18px;border-radius:50%;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.final-list{background:#fff;border-radius:10px;border:1px solid #e0deda;padding:13px;min-height:80px}
+.final-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0efec;font-size:12px}
+.final-item:last-child{border-bottom:none}
+.empty-msg{font-size:12px;color:#aaa;text-align:center;padding:16px}
+.pack-add-row{display:flex;gap:6px;padding:9px 13px;border-top:1px solid #e0deda;background:#f9f8f6}
+.pack-add-row input{font-size:12px;padding:4px 7px;border-radius:6px;border:1px solid #ddd;background:#fff}
+
+/* ── LUZ LOGISTI ── */
+.luz-day{background:#fff;border-radius:10px;border:1px solid #e0deda;margin-bottom:10px;overflow:hidden}
+.luz-day-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1e3a5f;color:#fff}
+.luz-day-name{font-size:14px;font-weight:700}
+.luz-day-date{font-size:12px;color:#93c5fd;margin-left:4px}
+.luz-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid #f0efec;position:relative}
+.luz-row:last-child{border-bottom:none}
+.luz-row.done-luz{background:#f0fdf4}
+.luz-time{font-size:13px;font-weight:700;color:#2563eb;min-width:80px;white-space:nowrap}
+.luz-task{flex:1}
+.luz-task-name{font-size:13px;font-weight:500}
+.luz-note-field{font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid #ddd;background:#f9f8f6;width:100%;margin-top:4px}
+.luz-check{width:22px;height:22px;border-radius:6px;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.luz-check.on{background:#16a34a;border-color:#16a34a;color:#fff;font-size:13px}
+.luz-del{width:18px;height:18px;border-radius:50%;border:1px solid #fca5a5;background:#fef2f2;color:#dc2626;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.luz-add-row{display:flex;gap:6px;padding:9px 14px;border-top:1px solid #e0deda;background:#f9f8f6;flex-wrap:wrap}
+.luz-add-row input{font-size:12px;padding:5px 7px;border-radius:6px;border:1px solid #ddd;background:#fff}
+.luz-progress{font-size:11px;color:#93c5fd;margin-left:auto}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🏕️ Machane Sommer 2026</h1>
+  </div>
+</div>
+
+<div class="people-bar">
+  <label>Teilnehmer / חניכים</label>
+  <input type="range" min="30" max="70" value="50" step="1" id="slider" oninput="setN(this.value)">
+  <span class="cnt" id="cnt">50</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('menu',this)">🍽️ Speiseplan</div>
+  <div class="tab" onclick="showTab('shop',this)">🛒 Einkauf</div>
+  <div class="tab" onclick="showTab('meat',this)">🥩 Fleisch</div>
+  <div class="tab" onclick="showTab('pack',this)">📦 Packliste</div>
+  <div class="tab" onclick="showTab('luz',this)">📋 Luz Logisti</div>
+</div>
+
+<div class="content">
+
+<!-- ══ SPEISEPLAN ══ -->
+<div id="tab-menu">
+  <div id="menu-container"></div>
+</div>
+
+<!-- ══ EINKAUF ══ -->
+<div id="tab-shop" class="section-hidden">
+  <div class="store-tabs">
+    <div class="stab billa active" onclick="showStore('billa',this)">🔵 BILLA Wien</div>
+    <div class="stab hofer" onclick="showStore('hofer',this)">🟡 HOFER Wien</div>
+    <div class="stab hofer-dort" onclick="showStore('hofer-dort',this)">🟠 HOFER Dort</div>
+    <div class="stab lamed" onclick="showStore('lamed',this)">🟣 LAMEHADRIN</div>
+    <div class="stab other" onclick="showStore('other',this)">🟢 Anderes</div>
+  </div>
+  <div id="store-billa"></div>
+  <div id="store-hofer" class="section-hidden"></div>
+  <div id="store-hofer-dort" class="section-hidden"></div>
+  <div id="store-lamed" class="section-hidden"></div>
+  <div id="store-other" class="section-hidden"></div>
+</div>
+
+<!-- ══ FLEISCH ══ -->
+<div id="tab-meat" class="section-hidden">
+  <div class="note-box">📋 Mengen von der Köchin — unabhängig von Teilnehmerzahl. Kaufort editierbar.</div>
+  <div id="meat-list"></div>
+  <div class="add-meat-row">
+    <input id="meat-new-name" placeholder="Fleisch / Produkt…" style="flex:2">
+    <input id="meat-new-qty" placeholder="Menge" style="width:80px">
+    <input id="meat-new-where" placeholder="Wo kaufen?" style="width:110px">
+    <button class="add-btn" style="border-color:#c4b5fd;background:#f5f3ff;color:#7c3aed" onclick="addMeat()">+ Hinzufügen</button>
+  </div>
+</div>
+
+<!-- ══ PACKLISTE ══ -->
+<div id="tab-pack" class="section-hidden">
+  <div class="pack-layout">
+    <div>
+      <div class="pack-col-title">📦 Vom Snif — auswählen</div>
+      <div class="pack-list" id="pack-list"></div>
+      <div class="pack-add-row">
+        <input id="pack-new-name" placeholder="Neues Objekt…" style="flex:2">
+        <input id="pack-new-qty" placeholder="Menge" style="width:70px">
+        <button class="add-btn" onclick="addPackItem()">+ Hinzu</button>
+      </div>
+    </div>
+    <div>
+      <div class="pack-col-title">✅ Endgültige Packliste</div>
+      <div class="final-list" id="final-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LUZ LOGISTI ══ -->
+<div id="tab-luz" class="section-hidden">
+  <div id="luz-container"></div>
+</div>
+
+</div>
+
+<script>
+const BASE=50; let N=50;
+
+// ══ MENU DATA ══
+let menuData=[
+  {day:"So",title:"ראשון / Sonntag",meals:[
+    {time:"Abend",name:"Pasta mit Tomatensoße",sides:"Israelischer Salat (Tomaten, Gurken, Zwiebeln)"}
+  ]},
+  {day:"Mo",title:"שני / Montag",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Sandwiches",sides:"Parve-Schokolade, Marmelade, Thunfisch"},
+    {time:"Abend",name:"Hühnerfaschiertes & Reis",sides:"Tomaten, Gurken, Süßkartoffel · Veg: Schnitzel Tiras"}
+  ]},
+  {day:"Di",title:"שלישי / Dienstag",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Sandwiches",sides:""},
+    {time:"Abend",name:"Hamburger",sides:"Tomaten, Gurken · Hamburgerbrötchen"}
+  ]},
+  {day:"Mi",title:"רביעי / Mittwoch",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Sandwiches",sides:""},
+    {time:"Abend",name:"Grill",sides:"Würstchen, Kartoffeln"}
+  ]},
+  {day:"Do",title:"חמישי / Donnerstag",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Sandwiches",sides:""},
+    {time:"Abend",name:"Schnitzel & Pommes",sides:"Tomaten, Gurken"}
+  ]},
+  {day:"Fr",title:"שישי / Freitag",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Schakschuka & Sandwiches",sides:""},
+    {time:"Schabbat",name:"Hühnerkeulen + Beilagen",sides:"Reis, Eiersalat, Madbucha, Hummus, Tahini, Challa, Kuchen"}
+  ]},
+  {day:"Sa",title:"שבת / Schabbat",meals:[
+    {time:"Früh",name:"Frühstück",sides:"Cornflakes, Milch, Gemüse, Brot, Aufstriche"},
+    {time:"Mittag",name:"Schnitzel + Beilagen",sides:"Reis, Eiersalat, Madbucha, Hummus, Tahini, Challa, Kuchen"},
+    {time:"Abend",name:"Pasta",sides:""}
+  ]}
+];
+
+function buildMenu(){
+  const c=document.getElementById('menu-container');
+  c.innerHTML=menuData.map((d,di)=>`
+    <div class="day-block">
+      <div class="day-label">
+        <span class="day-badge">${d.day}</span>
+        <span class="day-title">${d.title}</span>
+      </div>
+      ${d.meals.map((m,mi)=>`
+        <div>
+          <div class="meal-row">
+            <span class="meal-time">${m.time}</span>
+            <div style="flex:1">
+              <div class="meal-name">${m.name}</div>
+              ${m.sides?`<div class="meal-sides">${m.sides}</div>`:''}
+            </div>
+            <button class="edit-meal-btn" onclick="toggleMealEdit(${di},${mi})">✏️</button>
+            <button class="edit-meal-btn" style="color:#dc2626;border-color:#fca5a5" onclick="delMeal(${di},${mi})">✕</button>
+          </div>
+          <div class="meal-edit-form" id="meal-edit-${di}-${mi}">
+            <input id="me-time-${di}-${mi}" value="${m.time}" placeholder="Zeit">
+            <input id="me-name-${di}-${mi}" value="${m.name}" placeholder="Gericht">
+            <input id="me-sides-${di}-${mi}" value="${m.sides}" placeholder="Beilagen / Seiten">
+            <button class="save-btn" onclick="saveMeal(${di},${mi})">Speichern</button>
+          </div>
+        </div>`).join('')}
+      <div class="add-meal-row">
+        <input placeholder="Zeit" id="am-time-${di}" style="width:70px">
+        <input placeholder="Gericht" id="am-name-${di}" style="flex:1">
+        <input placeholder="Beilagen" id="am-sides-${di}" style="flex:1">
+        <button class="add-btn" onclick="addMeal(${di})">+ Mahlzeit</button>
+      </div>
+    </div>`).join('');
+}
+function toggleMealEdit(di,mi){
+  const el=document.getElementById(`meal-edit-${di}-${mi}`);
+  el.style.display=el.style.display==='block'?'none':'block';
+}
+function saveMeal(di,mi){
+  menuData[di].meals[mi].time=document.getElementById(`me-time-${di}-${mi}`).value;
+  menuData[di].meals[mi].name=document.getElementById(`me-name-${di}-${mi}`).value;
+  menuData[di].meals[mi].sides=document.getElementById(`me-sides-${di}-${mi}`).value;
+  buildMenu();
+}
+function delMeal(di,mi){menuData[di].meals.splice(mi,1);buildMenu();}
+function addMeal(di){
+  const t=document.getElementById(`am-time-${di}`).value.trim();
+  const n=document.getElementById(`am-name-${di}`).value.trim();
+  const s=document.getElementById(`am-sides-${di}`).value.trim();
+  if(!n)return;
+  menuData[di].meals.push({time:t||'',name:n,sides:s});
+  buildMenu();
+}
+
+// ══ SHOP DATA ══
+const storeLabels={billa:'BILLA Wien',hofer:'HOFER Wien','hofer-dort':'HOFER Dort',lamed:'LAMEHADRIN',other:'Anderes'};
+let items={
+  billa:[
+    ["Kellogg's Cornflakes (koscher)","täglich Frühstück","Packungen",4],
+    ["Granola (koscher)","täglich Frühstück","kg",2],
+    ["Marmelade DARBU","Sandwiches","Gläser",5],
+    ["Pasta (koscher)","So + Sa Abend","kg",10],
+    ["Ketchup","allgemein","Flaschen",5],
+    ["Popcorn","Filmabend","Packungen",5],
+  ],
+  hofer:[
+    ["Tomaten","Salat + Soße","kg",12],
+    ["Gurken","Salat täglich","Stück",20],
+    ["Zwiebeln","Kochen + Salat","kg",8],
+    ["Paprika","Sandwiches + Kochen","Stück",30],
+    ["Kartoffeln","Grill + Pommes","kg",15],
+    ["Süßkartoffeln","Mo Abend","kg",4],
+    ["Bananen","Frühstück täglich","kg",6],
+    ["Äpfel","Frühstück täglich","kg",6],
+    ["Wassermelone","Nachmittag","Stück",3],
+    ["Mehl","Challa + Backen","kg",5],
+    ["Zucker","Backen","kg",3],
+    ["Speiseöl (Kanola)","Kochen","Flaschen",5],
+    ["Softdrinks / Cola","allgemein","Flaschen",10],
+    ["Holzspieße","Grill Mi","Packungen",2],
+    ["Alufolie","Kochen + Grill","Rollen",2],
+    ["Backpapier","Backen","Rollen",2],
+  ],
+  'hofer-dort':[
+    ["Frisches Gemüse (Nachschub)","nach Bedarf vor Ort","kg",5],
+    ["Obst (Nachschub)","nach Bedarf vor Ort","kg",4],
+    ["Brot (lokal)","täglich vor Ort","Stück",6],
+    ["Eis / Getränke","Kiosk vor Ort","—",0],
+  ],
+  lamed:[
+    ["Milch (haltbar)","Frühstück + Kochen","Liter",20],
+    ["Joghurt","Frühstück","kg",3],
+    ["Eier","Schakschuka + Schnitzel","Stück",200],
+    ["Thunfisch","Sandwiches täglich","Dosen",20],
+    ["Mayonnaise","Eiersalat","Gläser",3],
+    ["Semmelbrösel","Schnitzel panieren","Packungen",8],
+    ["Suppenpulver","Kochen","Packungen",4],
+    ["Parve-Schokoaufstrich (HaShachar)","Sandwiches","kg",4],
+    ["Essig","Kochen","Flaschen",2],
+    ["Tomatenmark","Pasta-Soße","Dosen",10],
+    ["Hummus (fertig)","Schabbat + Sandwiches","kg",6],
+    ["Tahini","Schabbat","kg",3],
+    ["Madbucha","Schabbat","Gläser",4],
+    ["Challa","Schabbat Fr + Sa","Stück",10],
+    ["Traubensaft (Kiddusch)","Schabbat","Flaschen",3],
+    ["Kekse + Kuchen (Schabbat)","Dessert","Packungen",8],
+    ["Eiscreme-Becher","Nachspeise","Becher",50],
+    ["Pickles","Sandwiches","Gläser",4],
+    ["Falafel-Mix","Veg-Option","Packungen",6],
+    ["Hamburgerbrötchen (koscher)","Di Abend","Stück",60],
+    ["Pita (koscher)","Sandwiches","Stück",100],
+    ["Marshmallow","Kumsitz / S'mores","Packungen",3],
+    ["Müllbeutel","Küche","Packungen",3],
+    ["Einwegbecher (kalt)","täglich","Stück",300],
+    ["Einwegbecher (heiß)","täglich","Stück",200],
+    ["Einwegschalen","täglich","Stück",200],
+  ],
+  other:[]
+};
+const snifQty={},snifNote={},doneMap={};
+
+function r(x){return Math.round(x);}
+function buildShop(store){
+  const el=document.getElementById('store-'+store);
+  const list=items[store];
+  const otherStores=Object.keys(storeLabels).filter(s=>s!==store);
+  let html='<div class="shop-list">';
+  list.forEach((item,idx)=>{
+    const key=store+'-'+idx;
+    const needed=item[3]>0?r(item[3]*(N/BASE)):0;
+    const snif=snifQty[key]||0;
+    const done=doneMap[key]||false;
+    const remaining=Math.max(0,needed-snif);
+    let deltaHtml='';
+    if(snif>0){
+      deltaHtml=snif>=needed
+        ?`<span class="delta-tag delta-ok">✓ genug im Snif</span>`
+        :`<span class="delta-tag delta-need">noch ${remaining} ${item[2]} kaufen</span>`;
+    }
+    const moveOpts=otherStores.map(s=>`<option value="${s}">${storeLabels[s]}</option>`).join('');
+    const qtyDisplay=item[3]>0?`${needed} ${item[2]}`:'— vor Ort';
+    html+=`<div class="shop-row${done?' done-row':''}" id="row-${key}">
+      <button class="del-btn" onclick="delItem('${store}',${idx})">✕</button>
+      <div class="row-left">
+        <div class="item-name">${item[0]}</div>
+        <div class="item-sub">${item[1]}</div>
+        <div class="snif-row">
+          <label>Im Snif:</label>
+          <input class="snif-input" type="number" min="0" value="${snif}" placeholder="0" onchange="setSnif('${key}','${store}',${idx},this.value)">
+          <span class="snif-unit">${item[2]}</span>
+        </div>
+        <input class="note-field" type="text" placeholder="Anmerkung / הערה…" value="${snifNote[key]||''}" oninput="snifNote['${key}']=this.value">
+        ${deltaHtml}
+        <div style="margin-top:4px">
+          <select class="cat-select" onchange="moveItem('${store}',${idx},this.value);this.value=''">
+            <option value="">⇄ verschieben nach…</option>
+            ${moveOpts}
+          </select>
+        </div>
+      </div>
+      <div class="row-right">
+        <div><div class="qty-main">${qtyDisplay}</div><div class="qty-label">benötigt</div></div>
+        <button class="done-btn${done?' done':''}" onclick="toggleDone('${key}','${store}')">${done?'✓ erledigt':'kaufen'}</button>
+      </div>
+    </div>`;
+  });
+  html+=`</div><div class="add-row">
+    <input class="add-input" id="new-name-${store}" placeholder="Neues Produkt…">
+    <input class="add-unit" id="new-unit-${store}" placeholder="Einheit">
+    <input class="add-qty" id="new-qty-${store}" placeholder="Menge" type="number" min="0">
+    <button class="add-btn" onclick="addItem('${store}')">+ Hinzufügen</button>
+  </div>`;
+  el.innerHTML=html;
+}
+function setSnif(key,store,idx,val){snifQty[key]=parseInt(val)||0;buildShop(store);}
+function toggleDone(key,store){doneMap[key]=!doneMap[key];buildShop(curStore);}
+function delItem(store,idx){items[store].splice(idx,1);buildShop(store);}
+function moveItem(fromStore,idx,toStore){
+  if(!toStore)return;
+  items[toStore].push(items[fromStore][idx]);
+  items[fromStore].splice(idx,1);
+  buildShop(fromStore);
+  buildShop(toStore);
+}
+function addItem(store){
+  const name=document.getElementById('new-name-'+store).value.trim();
+  const unit=document.getElementById('new-unit-'+store).value.trim()||'Stück';
+  const qty=parseInt(document.getElementById('new-qty-'+store).value)||0;
+  if(!name)return;
+  items[store].push([name,'',unit,qty]);
+  buildShop(store);
+}
+
+// ══ MEAT DATA ══
+let meatData=[
+  {name:"Hühnerfaschiertes",sub:"עוף טחון · Mo Abend",qty:"7 kg",where:"Lamehadrin"},
+  {name:"Rindsfaschiertes",sub:"בקר טחון · Hamburger Di",qty:"8 kg",where:"Lamehadrin"},
+  {name:"Pargiot",sub:"פרגיות · nach Anweisung Köchin",qty:"5 kg",where:"Lamehadrin"},
+  {name:"Würstchen",sub:"נקניקיות · Grill Mi",qty:"100 Stück",where:"Lamehadrin"},
+  {name:"Hühnerschnitzel",sub:"שניצל עוף · Do + Sa",qty:"15 kg",where:"Lamehadrin"},
+  {name:"Hühnerkeulen",sub:"כרעיים · Schabbat Fr",qty:"20 Stück",where:"Lamehadrin"},
+];
+function buildMeat(){
+  document.getElementById('meat-list').innerHTML=meatData.map((m,i)=>`
+    <div class="meat-card">
+      <button class="meat-del" onclick="delMeat(${i})">✕</button>
+      <div class="meat-left">
+        <div class="meat-name-row"><span class="meat-name">${m.name}</span></div>
+        <div class="meat-sub">${m.sub}</div>
+        <input class="meat-where" value="${m.where}" placeholder="Wo kaufen? (z.B. Lamehadrin, Bachur Tov…)" oninput="meatData[${i}].where=this.value">
+      </div>
+      <span class="meat-qty-badge">${m.qty}</span>
+    </div>`).join('');
+}
+function delMeat(i){meatData.splice(i,1);buildMeat();}
+function addMeat(){
+  const n=document.getElementById('meat-new-name').value.trim();
+  const q=document.getElementById('meat-new-qty').value.trim();
+  const w=document.getElementById('meat-new-where').value.trim();
+  if(!n)return;
+  meatData.push({name:n,sub:'',qty:q||'—',where:w});
+  buildMeat();
+  document.getElementById('meat-new-name').value='';
+  document.getElementById('meat-new-qty').value='';
+  document.getElementById('meat-new-where').value='';
+}
+
+// ══ PACK DATA ══
+let packItems=[
+  {name:"Siddure",qty:"50 Stück",on:false},
+  {name:"Sefer Torah + Aron",qty:"1",on:false},
+  {name:"Schabbatplatten",qty:"4",on:false},
+  {name:"Schabbat-Uhren",qty:"4",on:false},
+  {name:"Talitot",qty:"10",on:false},
+  {name:"Kippot",qty:"Karton",on:false},
+  {name:"Menora / Havdala-Set",qty:"1",on:false},
+  {name:"Megaphone / Bidiurit",qty:"1",on:false},
+  {name:"Walkie-Talkies + Kabel",qty:"6",on:false},
+  {name:"Musikbox + Ladekabel",qty:"1",on:false},
+  {name:"Verlängerungskabel",qty:"2",on:false},
+  {name:"Israel-Flaggen",qty:"2",on:false},
+  {name:"Bnei Akiva Flaggen",qty:"2",on:false},
+  {name:"Seil / Mechitza-Kabel",qty:"1",on:false},
+  {name:"Küchen-Utensilien (Töpfe, Besteck, Teller)",qty:"Karton",on:false},
+  {name:"Schneidbretter",qty:"4",on:false},
+  {name:"Fleischiger Karton",qty:"1",on:false},
+  {name:"Milchiger Karton",qty:"1",on:false},
+  {name:"Cornflakes-Karton",qty:"1",on:false},
+  {name:"Pasta-Karton",qty:"1",on:false},
+  {name:"Einweg-Karton",qty:"4",on:false},
+  {name:"Schabbat-Kerzen (Paket)",qty:"1",on:false},
+  {name:"Bastelmaterialien",qty:"",on:false},
+  {name:"Insektenspray",qty:"!!",on:false},
+  {name:"Fackeln",qty:"",on:false},
+  {name:"Fußball / Sportgeräte",qty:"",on:false},
+  {name:"Merch-Boxen",qty:"3",on:false},
+];
+function buildPack(){
+  document.getElementById('pack-list').innerHTML=packItems.map((it,i)=>`
+    <div class="pack-row${it.on?' selected':''}" onclick="togglePack(${i})">
+      <div class="pack-cb${it.on?' on':''}">${it.on?'✓':''}</div>
+      <span class="pack-name">${it.name}</span>
+      <input class="pack-qty-input" value="${it.qty}" placeholder="Menge" onclick="event.stopPropagation()" oninput="packItems[${i}].qty=this.value;buildFinal()">
+      <button class="pack-del" onclick="event.stopPropagation();delPack(${i})">✕</button>
+    </div>`).join('');
+  buildFinal();
+}
+function buildFinal(){
+  const sel=packItems.filter(it=>it.on);
+  document.getElementById('final-list').innerHTML=sel.length
+    ?sel.map(it=>`<div class="final-item"><span>${it.name}</span><span style="color:#888">${it.qty}</span></div>`).join('')
+    :'<div class="empty-msg">Noch nichts ausgewählt</div>';
+}
+function togglePack(i){packItems[i].on=!packItems[i].on;buildPack();}
+function delPack(i){packItems.splice(i,1);buildPack();}
+function addPackItem(){
+  const n=document.getElementById('pack-new-name').value.trim();
+  const q=document.getElementById('pack-new-qty').value.trim();
+  if(!n)return;
+  packItems.push({name:n,qty:q,on:false});
+  document.getElementById('pack-new-name').value='';
+  document.getElementById('pack-new-qty').value='';
+  buildPack();
+}
+
+// ══ LUZ LOGISTI ══
+let luzData=[
+  {day:"Donnerstag",date:"02.07.",tasks:[
+    {time:"15:00",name:"Fleisch abholen",note:"",done:false},
+    {time:"16:00",name:"Lamehadrin Einkauf",note:"",done:false},
+  ]},
+  {day:"Freitag",date:"03.07.",tasks:[
+    {time:"13:00",name:"Hofer mit Liora",note:"",done:false},
+    {time:"14:30",name:"2 Madrichim — Billa",note:"",done:false},
+    {time:"15:00–17:00",name:"Take all the Equipment down",note:"",done:false},
+    {time:"17:00",name:"Van Loading",note:"",done:false},
+    {time:"17:30",name:"🅿️ Parking — Shabbat Shalom! 🕯️",note:"",done:false},
+  ]},
+  {day:"Sonntag",date:"05.07.",tasks:[
+    {time:"7:30",name:"Bakery",note:"",done:false},
+    {time:"7:45",name:"Fleisch abholen",note:"",done:false},
+    {time:"8:00",name:"Lamehadrin Einkauf",note:"",done:false},
+    {time:"",name:"🚐 Let's go!!!!!!",note:"",done:false},
+  ]},
+];
+function buildLuz(){
+  document.getElementById('luz-container').innerHTML=luzData.map((d,di)=>{
+    const total=d.tasks.length, done=d.tasks.filter(t=>t.done).length;
+    return `<div class="luz-day">
+      <div class="luz-day-header">
+        <span class="luz-day-name">${d.day}</span>
+        <span class="luz-day-date">${d.date}</span>
+        <span class="luz-progress">${done}/${total} erledigt</span>
+      </div>
+      ${d.tasks.map((t,ti)=>`
+        <div class="luz-row${t.done?' done-luz':''}">
+          <span class="luz-time">${t.time}</span>
+          <div class="luz-task">
+            <div class="luz-task-name">${t.name}</div>
+            <input class="luz-note-field" placeholder="Notiz…" value="${t.note}" oninput="luzData[${di}].tasks[${ti}].note=this.value">
+          </div>
+          <div class="luz-check${t.done?' on':''}" onclick="toggleLuz(${di},${ti})">${t.done?'✓':''}</div>
+          <div class="luz-del" onclick="delLuzTask(${di},${ti})">✕</div>
+        </div>`).join('')}
+      <div class="luz-add-row">
+        <input placeholder="Zeit (z.B. 9:00)" id="lt-time-${di}" style="width:90px">
+        <input placeholder="Aufgabe…" id="lt-name-${di}" style="flex:1">
+        <button class="add-btn" onclick="addLuzTask(${di})">+ Hinzufügen</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleLuz(di,ti){luzData[di].tasks[ti].done=!luzData[di].tasks[ti].done;buildLuz();}
+function delLuzTask(di,ti){luzData[di].tasks.splice(ti,1);buildLuz();}
+function addLuzTask(di){
+  const t=document.getElementById(`lt-time-${di}`).value.trim();
+  const n=document.getElementById(`lt-name-${di}`).value.trim();
+  if(!n)return;
+  luzData[di].tasks.push({time:t,name:n,note:'',done:false});
+  buildLuz();
+}
+
+// ══ NAV ══
+let curStore='billa';
+function showTab(name,el){
+  ['menu','shop','meat','pack','luz'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('section-hidden',t!==name);
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='shop') buildShop(curStore);
+  if(name==='pack') buildPack();
+  if(name==='luz') buildLuz();
+  if(name==='meat') buildMeat();
+}
+function showStore(name,el){
+  Object.keys(storeLabels).forEach(s=>{
+    document.getElementById('store-'+s).classList.toggle('section-hidden',s!==name);
+  });
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curStore=name;
+  buildShop(name);
+}
+function setN(val){
+  N=parseInt(val);
+  document.getElementById('cnt').textContent=N;
+  buildShop(curStore);
+}
+
+// init
+buildMenu();
+buildShop('billa');
+buildMeat();
+</script>
+</body>
+</html>
